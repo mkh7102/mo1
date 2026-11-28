@@ -1,69 +1,44 @@
-"""
-عامل جاروبرقی واکنشی ساده (Simple Reflex Agent)
-محیط: 2x2 خانه‌ای
+class VacuumAgent:
+    def __init__(self):
+        self.location = 0  # percept: agent's position in the 2*2 grid (0..3)
+        # 2*2 grid as a flat list:  0 1
+        #                          2 3
+        self.environment = ['dirty', 'clean', 'dirty', 'dirty']
 
-قوانین واکنشی عامل:
-  - اگر خانه کثیف است => جاروبرقی کن
-  - در غیر این صورت => به خانه بعدی برو
+    def interpret_input(self):
+        return self.environment[self.location]  # state
 
-چیدمان خانه‌ها (مختصات سطر، ستون):
-  (0,0) (0,1)
-  (1,0) (1,1)
-"""
-
-# وضعیت اولیه محیط: True = کثیف، False = تمیز
-INITIAL_STATE = {
-    (0, 0): True,
-    (0, 1): False,
-    (1, 0): True,
-    (1, 1): True,
-}
-
-# ترتیب حرکت عامل (پیمایش سطر به سطر)
-ROUTE = [(0, 0), (0, 1), (1, 1), (1, 0)]
-
-
-def display(environment, agent_location):
-    """نمایش وضعیت فعلی محیط و موقعیت عامل."""
-    symbols = {(r, c): ("脏" if environment[(r, c)] else "✔") for r in range(2) for c in range(2)}
-    symbols[agent_location] = "V"
-    for r in range(2):
-        row = "  ".join(f"[{symbols[(r, c)]}]" for c in range(2))
-        print(row)
-    print()
-
-
-def run():
-    environment = INITIAL_STATE.copy()
-    agent_location = ROUTE[0]
-    actions = 0
-
-    print("وضعیت اولیه محیط (V = جاروبرقی، X = کثیف، - = تمیز):")
-    display(environment, agent_location)
-
-    for location in ROUTE:
-        agent_location = location
-        actions += 1
-
-        # قانون واکنشی: اگر کثیف است، جاروبرقی کن
-        if environment[agent_location]:
-            environment[agent_location] = False
-            print(f"مرحله {actions}: عامل در {agent_location} => جاروبرقی کرد!")
+    def rule_action(self, state):
+        if state == 'dirty':
+            print("Cleaning cell", self.location)
+            self.environment[self.location] = 'clean'
         else:
-            print(f"مرحله {actions}: عامل در {agent_location} => تمیز بود، حرکت کرد.")
+            print("Moving to the next cell")
+            self.location = (self.location + 1) % len(self.environment)
 
-        display(environment, agent_location)
+    # --- helpers (same style, just for display and the goal test) ---
+    def show_grid(self):
+        for r in range(2):
+            row = self.environment[2 * r:2 * r + 2]
+            print("   " + "  ".join("[D]" if c == 'dirty' else "[C]" for c in row))
 
-    dirty_left = sum(environment.values())
-    print(f"تعداد کل اقدام‌ها: {actions}")
-    print(f"خانه‌های باقی‌مانده کثیف: {dirty_left}")
-    if dirty_all_clean(environment):
-        print("تمام خانه‌ها تمیز شدند ✔")
-
-
-def dirty_all_clean(environment):
-    return not any(environment.values())
+    def goal_reached(self):
+        return all(c == 'clean' for c in self.environment)
 
 
-if __name__ == "__main__":
-    run()
+agent = VacuumAgent()
+print("Initial environment:", agent.environment)
+agent.show_grid()
+print()
+
+for _ in range(7):
+    if agent.goal_reached():   # stop as soon as every cell is clean
+        break
+    state = agent.interpret_input()
+    agent.rule_action(state)
+
+print()
+print("Final environment:", agent.environment)
+agent.show_grid()
+print("Agent position:", agent.location)
+print("Goal reached:", agent.goal_reached())

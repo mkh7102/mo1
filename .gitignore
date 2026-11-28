@@ -1,0 +1,8 @@
+# VS Code / Code Runner artifacts
+tempCodeRunnerFile.python
+__pycache__/
+*.pyc
+
+# Python
+.venv/
+venv/
